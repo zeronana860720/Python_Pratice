@@ -5,3 +5,5 @@ Mario Kart,¥6,578,Switch
 Elden Ring , ¥9,240 , ps5
 # 下面這款是特價
 Pokemon,¥5,980,SWITCH
+Broken Line
+Tetris, ¥abc, PC
