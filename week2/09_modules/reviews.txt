@@ -1,0 +1,11 @@
+# 遊戲評論紀錄
+Zelda | 5 | 神作！
+Mario Kart | 4 | 跟朋友玩超開心
+  Zelda|4|有點難
+Pokemon | 3 | 還可以
+
+Elden Ring | 5 | 太難了但好玩
+Pokemon | five | 寫錯格式
+Zelda | 5 | 每天都在玩
+Mario Kart | 9 | 分數超出範圍
+broken line
