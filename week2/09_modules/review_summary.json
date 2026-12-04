@@ -1,0 +1,18 @@
+{
+  "Zelda": {
+    "count": 3,
+    "avg": 4.67
+  },
+  "Mario Kart": {
+    "count": 1,
+    "avg": 4.0
+  },
+  "Pokemon": {
+    "count": 1,
+    "avg": 3.0
+  },
+  "Elden Ring": {
+    "count": 1,
+    "avg": 5.0
+  }
+}

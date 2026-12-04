@@ -1,0 +1,18 @@
+{
+  "Zelda": {
+    "price": 7980,
+    "platform": "SWITCH"
+  },
+  "Mario Kart": {
+    "price": 6578,
+    "platform": "SWITCH"
+  },
+  "Elden Ring": {
+    "price": 9240,
+    "platform": "PS5"
+  },
+  "Pokemon": {
+    "price": 5980,
+    "platform": "SWITCH"
+  }
+}
