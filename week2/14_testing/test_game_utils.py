@@ -35,3 +35,6 @@ def test_find_price_found(games):
 
 def test_find_price_not_found(games):
     assert find_price(games, "Pokemon") is None
+
+def test_total_price_zero():
+    assert total_price(500, 0) == 0
