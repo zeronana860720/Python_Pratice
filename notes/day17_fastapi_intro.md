@@ -173,7 +173,9 @@ class Solution:
     def firstBadVersion(self, n: int) -> int:
         left, right = 1, n
         while left < right:
-            mid = (left + right) // 2
+    git add notes/day17_fastapi_intro.md && \
+git commit -m "docs: update day17 fastapi notes" && \
+git push        mid = (left + right) // 2
             if isBadVersion(mid):
                 right = mid
             else:
@@ -194,6 +196,3 @@ class Solution:
 - **複雜度**：時間 O(log n)、空間 O(1)
 - **一句話**：壞的留著往左縮，好的丟掉往右走，兩根手指碰在一起的地方就是答案
 
-### 踩到的坑
-- LeetCode 的語言選單選成了 **C**，Python 程式放在 C 的環境裡跑不了 → 送出前先確認是 **Python3**
-- 本機測試用的 `isBadVersion` 不要貼到 LeetCode，題目已經內建了
