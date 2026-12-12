@@ -13,6 +13,11 @@ GAMES: list[dict] = [
     {"id": 3, "title": "Hades", "genre": "Roguelike"},
 ]
 
+class Game(BaseModel):
+    id: int
+    title: str
+    genre: str
+
 @app.get("/")
 def read_root() -> dict[str, str]:
     return {"message": "Hello FastAPI"}
@@ -21,7 +26,7 @@ def read_root() -> dict[str, str]:
 def health_check() -> dict[str, str]:
     return {"status": "ok"}
 
-@app.get("/games")
+@app.get("/games", response_model=list[Game])
 def read_games(genre: str | None = None) -> list[dict]:
     if genre is None:
         return GAMES
@@ -33,7 +38,7 @@ def read_games(genre: str | None = None) -> list[dict]:
     return result
 
 
-@app.get("/games/{game_id}")
+@app.get("/games/{game_id}", response_model=Game)
 def read_game(game_id: int) -> dict:
     # game_id: int 習慣上空一小格
     for game in GAMES:
@@ -47,7 +52,9 @@ class GameCreate(BaseModel):
     title: str
     genre: str
 
-@app.post("/games", status_code=201)
+
+
+@app.post("/games", status_code=201, response_model=Game)
 def create_game(game: GameCreate) -> dict:
     # new_id = len(GAMES) + 1
     new_id = max((g["id"] for g in GAMES), default=0) + 1
@@ -55,6 +62,15 @@ def create_game(game: GameCreate) -> dict:
     new_game = {"id": new_id, "title": game.title, "genre": game.genre}
     GAMES.append(new_game)
     return new_game
+
+@app.put("/games/{game_id}", response_model=Game)
+def update_game(game_id: int, game: GameCreate) -> dict:
+    for g in GAMES:
+        if g["id"] == game_id:
+            g["title"] = game.title
+            g["genre"] = game.genre
+            return g
+    raise HTTPException(status_code=404, detail="Game not found")
 
 
 #Delete
