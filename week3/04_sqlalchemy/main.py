@@ -103,4 +103,33 @@ def create_game(game_data:GameCreate, session: Session = Depends(get_session)):
     # model_config = ConfigDict(from_attributes=True) 參照這個
     return new_game
 
+# @app.put("/games/{game_id}", response_model=GameResponse, status_code=200)
+# 為什麼不用 status_code
+# 因為預設成功就是 200
+@app.put("/games/{game_id}", response_model=GameResponse)
+def game_edit(game_id: int,game_data: GameCreate, session: Session = Depends(get_session)):
+    game = session.get(Game, game_id)
+    if game is None:
+        raise HTTPException(status_code=404, detail="Game not found")
+    game.name = game_data.name
+    game.hours = game_data.hours
+    session.commit()
+    session.refresh(game)
+    return game
+
+@app.delete("/games/{game_id}", status_code=204)
+def game_delete(
+        game_id: int,
+        session: Session = Depends(get_session)) -> None:
+    game = session.get(Game, game_id)
+    if game is None:
+        raise HTTPException(status_code=404, detail="Game not found")
+    session.delete(game)
+    session.commit()
+    # session.refresh(game)
+    # 應該不用refresh嗎？
+    # -> 對 已經刪掉了 不必讀取了
+    # 也不用 return
+
+
 
