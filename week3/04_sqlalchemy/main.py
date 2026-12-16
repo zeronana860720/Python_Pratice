@@ -56,8 +56,8 @@
 # # print(f'Port type: {type(db_port)}')
 # print(f'Debug type: {type(debug)}')
 # from http.client import HTTPException
-
-from fastapi import FastAPI, Depends, HTTPException
+import logging
+from fastapi import FastAPI, Depends, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -65,7 +65,43 @@ from database import get_session
 from models import Game
 from schemas import GameResponse, GameCreate
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+)
+
+logger = logging.getLogger(__name__)
+
 app = FastAPI()
+
+
+@app.middleware("http")
+# 註冊一個處理http請求的middleware
+async def log_requests(request: Request, call_next):
+    # 非同步                     請求物件
+    response = await call_next(request)
+
+    if response.status_code >= 500:
+        level = logging.ERROR
+    elif response.status_code >= 400:
+        level = logging.WARNING
+    else:
+        level = logging.INFO
+
+    logger.log(
+        # logger.log()才可以使用動態改變等級
+        level,
+        "%s %s %d",
+        request.method,
+        # GET
+        request.url.path,
+        # /games/12
+        response.status_code,
+        # 200
+    )
+
+    return response
 
 
 @app.get("/games", response_model=list[GameResponse])
@@ -79,19 +115,21 @@ def list_games(session: Session = Depends(get_session)):
     # 回傳查詢結果
     return games
 
+
 @app.get("/games/{game_id}", response_model=GameResponse)
-def get_game(game_id: int,session: Session = Depends(get_session)):
+def get_game(game_id: int, session: Session = Depends(get_session)):
     game = session.get(Game, game_id)
     # if game_id not in Game: 不用再判斷-> session 已經查好了
     if game is None:
         raise HTTPException(status_code=404, detail="Game not found")
     return game
 
+
 @app.post("/games", response_model=GameResponse, status_code=201)
-def create_game(game_data:GameCreate, session: Session = Depends(get_session)):
+def create_game(game_data: GameCreate, session: Session = Depends(get_session)):
     new_game = Game(
-        name = game_data.name,
-        hours = game_data.hours,
+        name=game_data.name,
+        hours=game_data.hours,
     )
     # 加入session
     session.add(new_game)
@@ -103,11 +141,14 @@ def create_game(game_data:GameCreate, session: Session = Depends(get_session)):
     # model_config = ConfigDict(from_attributes=True) 參照這個
     return new_game
 
+
 # @app.put("/games/{game_id}", response_model=GameResponse, status_code=200)
 # 為什麼不用 status_code
 # 因為預設成功就是 200
 @app.put("/games/{game_id}", response_model=GameResponse)
-def game_edit(game_id: int,game_data: GameCreate, session: Session = Depends(get_session)):
+def game_edit(
+    game_id: int, game_data: GameCreate, session: Session = Depends(get_session)
+):
     game = session.get(Game, game_id)
     if game is None:
         raise HTTPException(status_code=404, detail="Game not found")
@@ -117,10 +158,9 @@ def game_edit(game_id: int,game_data: GameCreate, session: Session = Depends(get
     session.refresh(game)
     return game
 
+
 @app.delete("/games/{game_id}", status_code=204)
-def game_delete(
-        game_id: int,
-        session: Session = Depends(get_session)) -> None:
+def game_delete(game_id: int, session: Session = Depends(get_session)) -> None:
     game = session.get(Game, game_id)
     if game is None:
         raise HTTPException(status_code=404, detail="Game not found")
@@ -130,6 +170,3 @@ def game_delete(
     # 應該不用refresh嗎？
     # -> 對 已經刪掉了 不必讀取了
     # 也不用 return
-
-
-
