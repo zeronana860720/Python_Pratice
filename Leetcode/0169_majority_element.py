@@ -3,7 +3,10 @@ from collections import Counter
 
 class Solution:
     def majorityElement(self, nums: list[int]) -> int:
+        # 計算每個數字出現的次數
         counts = Counter(nums)
+
+        # 取得出現次數最多的數字
         return counts.most_common(1)[0][0]
 
 

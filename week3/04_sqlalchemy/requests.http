@@ -1,0 +1,47 @@
+### Get all games
+# GET http://127.0.0.1:8000/games
+@baseUrl = http://127.0.0.1:8000
+# 使用變數就不用每次打
+@gameId = 12
+### Get all games
+GET {{baseUrl}}/games
+
+### Get game by ID
+GET {{baseUrl}}/games/{{gameId}}
+
+### POST
+# Content-Type 和 JSON 之間需要一個空行
+POST {{baseUrl}}/games
+Content-Type: application/json
+
+{
+    "name": "Minecraft",
+    "hours": 50
+}
+
+### Update game
+PUT {{baseUrl}}/games/{{gameId}}
+Content-Type: application/json
+
+{
+    "name":"Minecraft",
+    "hours":100
+}
+
+### Delete game
+DELETE {{baseUrl}}/games/{{gameId}}
+
+### Test strict validation
+POST {{baseUrl}}/games
+Content-Type: application/json
+
+{
+    "name":"FGO",
+    "hours":"100"
+}
+
+### Get existing game
+GET {{baseUrl}}/games/12
+
+### Get missing game
+GET {{baseUrl}}/games/99999
